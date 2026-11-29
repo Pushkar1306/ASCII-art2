@@ -1,0 +1,6 @@
+{
+  "name": "ASCIIForge Studio",
+  "description": "Convert any image into breathtaking ASCII art with custom character sets, color themes, webcam capture, and instant export.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
