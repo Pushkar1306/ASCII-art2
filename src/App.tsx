@@ -17,7 +17,7 @@ const DEFAULT_SETTINGS: AsciiSettings = {
   brightness: 0,
   contrast: 0,
   gamma: 1.0,
-  colorTheme: 'green',
+  colorTheme: 'truecolor',
   fontSize: 12,
   lineHeight: 1.1,
   charSpacing: 0,

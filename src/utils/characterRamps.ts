@@ -11,7 +11,7 @@ export const CHARACTER_RAMPS: Record<CharacterRampKey, { name: string; ramp: str
   },
   blocks: {
     name: 'Shaded Blocks',
-    ramp: '█▇▆▅▄▃▂ ░',
+    ramp: '█▇▆▅▄▃▂░ ',
   },
   binary: {
     name: 'Binary Code',

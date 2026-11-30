@@ -63,17 +63,61 @@ export const AsciiViewer: React.FC<AsciiViewerProps> = ({
     URL.revokeObjectURL(url);
   };
 
+  const escapeHtml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const getThemeHexColor = () => {
+    switch (settings.colorTheme) {
+      case 'green':
+        return '#34d399';
+      case 'amber':
+        return '#fbbf24';
+      case 'cyan':
+        return '#22d3ee';
+      case 'matrix':
+        return '#22c55e';
+      case 'cyberpunk':
+        return '#e879f9';
+      case 'vaporwave':
+        return '#f472b6';
+      case 'monochrome':
+        return '#f4f4f5';
+      default:
+        return '#e4e4e7';
+    }
+  };
+
   const handleDownloadHtml = () => {
     if (!result) return;
+
+    const preBody =
+      settings.colorTheme === 'truecolor' && result.coloredCells
+        ? result.coloredCells
+            .map((row) =>
+              row
+                .map((cell) =>
+                  cell.color === 'transparent'
+                    ? escapeHtml(cell.char)
+                    : `<span style="color:${cell.color}">${escapeHtml(cell.char)}</span>`
+                )
+                .join('')
+            )
+            .join('\n')
+        : escapeHtml(result.text);
+
     const htmlContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>${imageName} - ASCII Art</title>
+  <title>${escapeHtml(imageName)} - ASCII Art</title>
   <style>
     body {
       background-color: #09090b;
-      color: #e4e4e7;
+      color: ${getThemeHexColor()};
       font-family: monospace;
       display: flex;
       flex-direction: column;
@@ -88,7 +132,7 @@ export const AsciiViewer: React.FC<AsciiViewerProps> = ({
       line-height: ${settings.lineHeight};
       letter-spacing: ${settings.charSpacing}px;
       white-space: pre;
-      background: #18181b;
+      background: #09090b;
       padding: 2rem;
       border-radius: 1rem;
       border: 1px solid #27272a;
@@ -97,7 +141,7 @@ export const AsciiViewer: React.FC<AsciiViewerProps> = ({
   </style>
 </head>
 <body>
-  <pre>${result.text}</pre>
+  <pre>${preBody}</pre>
 </body>
 </html>`;
 
@@ -114,6 +158,8 @@ export const AsciiViewer: React.FC<AsciiViewerProps> = ({
 
   const getThemeClass = () => {
     switch (settings.colorTheme) {
+      case 'truecolor':
+        return 'bg-zinc-950 border-zinc-700/80';
       case 'green':
         return 'text-emerald-400 bg-zinc-950 border-emerald-500/30';
       case 'amber':

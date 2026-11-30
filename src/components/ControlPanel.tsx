@@ -93,12 +93,12 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({ settings, onChange, 
         </label>
         <div className="grid grid-cols-3 gap-1.5">
           {[
+            { id: 'truecolor', name: 'True Color', color: 'bg-gradient-to-r from-red-500 via-green-500 to-blue-500 text-white' },
             { id: 'green', name: 'Terminal Green', color: 'bg-emerald-500 text-zinc-950' },
             { id: 'amber', name: 'Amber CRT', color: 'bg-amber-500 text-zinc-950' },
             { id: 'cyan', name: 'Cyber Cyan', color: 'bg-cyan-500 text-zinc-950' },
             { id: 'matrix', name: 'Matrix', color: 'bg-green-600 text-white' },
             { id: 'cyberpunk', name: 'Cyberpunk', color: 'bg-fuchsia-500 text-white' },
-            { id: 'truecolor', name: 'True Color', color: 'bg-gradient-to-r from-red-500 via-green-500 to-blue-500 text-white' },
             { id: 'monochrome', name: 'Monochrome', color: 'bg-zinc-200 text-zinc-950' },
           ].map((theme) => {
             const isSelected = settings.colorTheme === theme.id;

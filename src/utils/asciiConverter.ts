@@ -49,14 +49,15 @@ export async function convertImageToAscii(
   const imgData = ctx.getImageData(0, 0, cols, rows);
   const data = imgData.data;
 
-  // Get ramp
+  // Ramps are defined dense-to-sparse (e.g. "@%#*+=-:. ").
+  // On a dark terminal background, bright pixels need dense characters,
+  // so we reverse the ramp by default, and keep dense-to-sparse when inverted.
   let ramp = CHARACTER_RAMPS[settings.characterRamp]?.ramp || CHARACTER_RAMPS.classic.ramp;
   if (settings.characterRamp === 'custom' && settings.customRamp.length > 0) {
     ramp = settings.customRamp;
   }
 
-  // If inverted, reverse the ramp
-  if (settings.invert) {
+  if (!settings.invert) {
     ramp = ramp.split('').reverse().join('');
   }
 
@@ -78,7 +79,6 @@ export async function convertImageToAscii(
       const a = data[offset + 3];
 
       if (a < 128) {
-        // Transparent background mapped to space or dark
         lineStr += ' ';
         rowCells.push({ char: ' ', color: 'transparent' });
         continue;
@@ -100,20 +100,30 @@ export async function convertImageToAscii(
         b = Math.min(255, Math.max(0, factor * (b - 128) + 128));
       }
 
-      // Grayscale conversion using luminance formula
-      let luminance = 0.299 * r + 0.587 * g + 0.114 * b;
-
-      // Apply gamma correction
+      // Apply gamma correction to RGB channels
       if (settings.gamma !== 1 && settings.gamma > 0) {
-        luminance = 255 * Math.pow(luminance / 255, 1 / settings.gamma);
+        const invGamma = 1 / settings.gamma;
+        r = 255 * Math.pow(r / 255, invGamma);
+        g = 255 * Math.pow(g / 255, invGamma);
+        b = 255 * Math.pow(b / 255, invGamma);
       }
 
+      // Grayscale conversion using luminance formula
+      let luminance = 0.299 * r + 0.587 * g + 0.114 * b;
       luminance = Math.min(255, Math.max(0, luminance));
 
-      // Map luminance to character index
-      const charIndex = Math.floor((luminance / 255) * (rampLength - 1));
-      const char = ramp[charIndex] || ' ';
+      // In truecolor mode, blend luminance with max channel so saturated colors
+      // (like deep blue or red) still get visible characters rather than spaces.
+      const effectiveBrightness = isTrueColor
+        ? Math.min(255, 0.55 * luminance + 0.45 * Math.max(r, g, b))
+        : luminance;
 
+      let charIndex = Math.round((effectiveBrightness / 255) * (rampLength - 1));
+      if (isTrueColor && !settings.invert && ramp[charIndex] === ' ' && effectiveBrightness > 12 && rampLength > 1) {
+        charIndex = 1;
+      }
+
+      const char = ramp[charIndex] || ' ';
       lineStr += char;
 
       let hexColor = '#ffffff';
